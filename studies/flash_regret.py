@@ -35,7 +35,7 @@ import numpy as np
 
 import flash
 import hybrid_bo as hb
-from flash import CONFIG, N_INITIAL, N_SCENARIOS, N_STARTS, TEMPERATURE, measure, nlp
+from flash import N_INITIAL, N_SCENARIOS, N_STARTS, TEMPERATURE, measure, nlp
 from hybrid_bo.solvers import NLP
 from hybrid_bo.utils import Symbolic
 from hybrid_bo.variables import start_bounds
@@ -54,7 +54,6 @@ METHODS = ("LHS", "Standard BO", "Hybrid BO")
 ln_gamma1_ideal = hb.Var("ln_gamma1", start=(-1.0, 1.0))
 ideal_nlp = hb.HybridNLP(
     u=nlp.u,
-    c=nlp.c,
     x=[*nlp.x, ln_gamma1_ideal],
     y=[],
     g=lambda v: [*flash.known_equations(v), v.ln_gamma1],
@@ -72,7 +71,6 @@ def as_standard(data):
     return hb.Dataset(
         data.u,
         np.zeros((n, 0)),
-        np.zeros((n, 0)),
         data.f[:, np.newaxis],
         data.f,
         tuple(var.name for var in (*standard_nlp.u, *standard_nlp.y)),
@@ -86,12 +84,12 @@ def ideal_mixture_point(rng):
     n_u, n_x = len(ideal_nlp.u), len(ideal_nlp.x)
     w = Symbolic.sym("w", n_u + n_x)
     u, x = w[:n_u], w[n_u:]
-    y, c = Symbolic(0, 1), Symbolic(CONFIG)
+    y = Symbolic(0, 1)
     problem = NLP(
-        cas.Function("f", [w], [ideal_nlp.f(x, y, u, c)]),
+        cas.Function("f", [w], [ideal_nlp.f(x, y, u)]),
         np.array([var.lower for var in variables]),
         np.array([var.upper for var in variables]),
-        cas.Function("g", [w], [ideal_nlp.g(x, y, u, c)]),
+        cas.Function("g", [w], [ideal_nlp.g(x, y, u)]),
         start_bounds(variables),
     )
     best, _ = problem.solve(rng, n_starts=N_STARTS)
@@ -148,7 +146,6 @@ def run_seed(seed, n_iterations):
             saa,
             method_rng,
             surrogate=surrogate,
-            c=CONFIG,
             objective=hb.obj.SoftLogEI(data.incumbents[-1], temperature=TEMPERATURE),
             n_starts=N_STARTS,
         )

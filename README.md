@@ -1,7 +1,7 @@
 # Hybrid BO: flash vessel demo
 
 Demo code for the poster's flash vessel example, built on our internal library
-[hybrid-bo](https://github.com/jj2249/hybrid-bo) at v0.3.0. Problem from Cramer et al. (2026),
+[hybrid-bo](https://github.com/jj2249/hybrid-bo) at v0.4.0. Problem from Cramer et al. (2026),
 [arXiv:2603.11199](https://arxiv.org/abs/2603.11199).
 
 ## Commands to reproduce

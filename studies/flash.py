@@ -50,7 +50,7 @@ P_ATM = 1.01325  # ambient pressure, bar
 # temperature cost is the authors' code's 1e-6, not the 0.01 of the paper's Table 2,
 # which would swamp the purity term
 ZETA = (100.0, 1e-6, 0.5)
-CONFIG = np.array([1.0, 0.3, 0.5])  # F, D (mol/s) and z1
+FEED, TOP, FEED_WATER = 1.0, 0.3, 0.5  # the feed F, top stream D (mol/s) and z1
 
 # The parameters below are the authors' code's: examples/flash_unit/custom_problem.py
 # of https://gitlab.git.nrw/rwth-avt-svt/public/hybrid-bo
@@ -83,10 +83,9 @@ NRTL = {
     "f21": 0.0,  # NRTL Aspen Parameter fji of CH3COOH, H2O (-)
 }
 
-# What we know: decision variables u, configuration c, mechanistic states x, unknown y
+# What we know: decision variables u, mechanistic states x, unknown y
 T = hb.Var("T", lower=363.15, upper=403.15)
 p = hb.Var("p", lower=0.8, upper=2.6)
-F, D, z1 = hb.Var("F"), hb.Var("D"), hb.Var("z1")
 B = hb.Var("B", lower=0.0, upper=10.0)
 x1 = hb.Var("x1", lower=0.0, upper=1.0)
 y1 = hb.Var("y1", lower=0.0, upper=1.0)
@@ -95,11 +94,11 @@ ln_gamma1 = hb.Var("ln_gamma1", start=(-1.0, 1.0))
 
 
 def known_equations(v):
-    """The paper's Eq. 14: 0 = g(x, y, u, c)."""
+    """The paper's Eq. 14: 0 = g(x, y, u), at the feed F, D and z1."""
     a, b, c = ANTOINE
     return [
-        v.D + v.B - v.F,
-        v.D * v.y1 + v.B * v.x1 - v.F * v.z1,
+        TOP + v.B - FEED,
+        TOP * v.y1 + v.B * v.x1 - FEED * FEED_WATER,
         a - b / (c + v.T) - cas.log10(v.p1sat * PA_PER_BAR),
         v.p * v.y1 - v.p1sat * v.x1 * cas.exp(v.ln_gamma1),
     ]
@@ -116,7 +115,6 @@ def cost(v):
 
 nlp = hb.HybridNLP(
     u=[T, p],
-    c=[F, D, z1],
     x=[B, x1, y1, p1sat],
     y=[ln_gamma1],
     g=known_equations,
@@ -138,10 +136,10 @@ def nrtl_ln_gamma1(t, x):
     )
 
 
-def oracle_x1(t, pressure, config):
+def oracle_x1(t, pressure):
     """The water fraction x1 of the liquid at (t, pressure), or None if no x1 gives
     0 <= y1 <= 1."""
-    feed, top, feed_water = config
+    feed, top, feed_water = FEED, TOP, FEED_WATER
     bottom = feed - top
     a, b, c = ANTOINE
     saturation = 10 ** (a - b / (c + t)) / PA_PER_BAR
@@ -162,17 +160,17 @@ def measure(u, rng):
     """The dataset of the experiments at u (n, 2): each feasible one measured x1, and
     each infeasible one (x1 > z1, or none) labelled ln gamma1 = 0 at x1 ~ U[z1, 1],
     with the other states NaN and f at y1 = 0, as the authors' code does."""
-    names = tuple(var.name for var in (*nlp.u, *nlp.c, *nlp.x, *nlp.y))
+    names = tuple(var.name for var in (*nlp.u, *nlp.x, *nlp.y))
     data = None
     for row in np.atleast_2d(u):
-        measured = oracle_x1(*row, CONFIG)
-        if measured is not None and measured <= CONFIG[2]:
+        measured = oracle_x1(*row)
+        if measured is not None and measured <= FEED_WATER:
             new = hb.Dataset.from_measurements(
-                nlp, u=row, measured={x1: measured}, c=CONFIG, rng=rng
+                nlp, u=row, measured={x1: measured}, rng=rng
             )
         else:
             states = np.full((1, len(nlp.x)), np.nan)
-            states[0, nlp.x.index(x1)] = rng.uniform(CONFIG[2], 1.0)
+            states[0, nlp.x.index(x1)] = rng.uniform(FEED_WATER, 1.0)
             t, pressure = row
             f = (
                 ZETA[0] * Y1_SET**2
@@ -181,7 +179,6 @@ def measure(u, rng):
             )
             new = hb.Dataset(
                 row[np.newaxis],
-                CONFIG[np.newaxis],
                 states,
                 np.zeros((1, 1)),
                 np.array([f]),
@@ -224,7 +221,6 @@ if __name__ == "__main__":
             saa,
             rng,
             surrogate=surrogate,
-            c=CONFIG,
             objective=hb.obj.SoftLogEI(data.incumbents[-1], temperature=TEMPERATURE),
             n_starts=N_STARTS,
         )

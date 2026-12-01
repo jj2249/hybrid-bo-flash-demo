@@ -2,13 +2,13 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
 - name: osx-arm64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __osx=13.0
   - __archspec=0=m1
 - name: win-64
@@ -162,7 +162,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.14-9_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.3.0#cfe548c88693ed495325da49fc2579ab2325c567
+      - pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.4.0#c34d5f1d015cb6655ac7245c486dabcf7fbf9588
       - pypi: https://files.pythonhosted.org/packages/38/40/43316b36a96786a53c36c52f38eaf88bd5cadb3ce445b931d14cabbcab26/casadi-3.8.2-cp311-abi3-manylinux_2_28_x86_64.whl
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
@@ -248,7 +248,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
       - pypi: ./
-      - pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.3.0#cfe548c88693ed495325da49fc2579ab2325c567
+      - pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.4.0#c34d5f1d015cb6655ac7245c486dabcf7fbf9588
       - pypi: https://files.pythonhosted.org/packages/df/e3/620f1c4159119fba62ddb49c5a214450ad9d4b5a3ef45959a0cb3768180e/casadi-3.8.2-cp311-abi3-macosx_11_0_arm64.whl
       win-64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-h4c7d964_0.conda
@@ -341,7 +341,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/zlib-ng-2.3.3-h0261ad2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_7.conda
       - pypi: ./
-      - pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.3.0#cfe548c88693ed495325da49fc2579ab2325c567
+      - pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.4.0#c34d5f1d015cb6655ac7245c486dabcf7fbf9588
       - pypi: https://files.pythonhosted.org/packages/47/0a/6acf4ff5ee0039db2a5d69200937ce0500a5fafc94f5c220e8b20b1fd840/casadi-3.8.2-cp311-abi3-win_amd64.whl
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -4882,11 +4882,11 @@ packages:
 - pypi: ./
   name: flash-hybrid-bo
   requires_dist:
-  - hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.3.0
+  - hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.4.0
   requires_python: '>=3.12'
-- pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.3.0#cfe548c88693ed495325da49fc2579ab2325c567
+- pypi: git+https://github.com/jj2249/hybrid-bo.git?rev=v0.4.0#c34d5f1d015cb6655ac7245c486dabcf7fbf9588
   name: hybrid-bo
-  version: 0.3.0
+  version: 0.4.0
   requires_dist:
   - casadi>=3.8.1,<4
   - numpy>=2.5.3,<3
